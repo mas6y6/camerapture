@@ -6,7 +6,7 @@ import me.chrr.camerapture.item.PictureItem;
 import me.chrr.camerapture.picture.ClientPictureStore;
 import me.chrr.camerapture.picture.RemotePicture;
 import me.chrr.camerapture.util.PictureDrawingUtil;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
@@ -56,18 +56,18 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
         }
 
         this.pageText = Component.translatable("book.pageIndicator", this.activePage + 1, AlbumItem.PAGES);
-        this.previousButton.visible = this.activePage != 0;
-        this.nextButton.visible = this.activePage != AlbumItem.PAGES - 1;
+        this.previousButton.setVisible(this.activePage != 0);
+        this.nextButton.setVisible(this.activePage != AlbumItem.PAGES - 1);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 512, 512);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 512, 512);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // We're overriding this method to make the inventory title black.
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, CommonColors.BLACK, false);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, CommonColors.DARK_GRAY, false);
@@ -79,30 +79,33 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        int xOffset = mouseY - top > 148 ? 52 : 0;
-        return mouseX < left + xOffset
-                || mouseY < top
-                || mouseX >= left + this.imageWidth - xOffset
-                || mouseY >= top + this.imageHeight;
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        int xOffset = mouseY - this.topPos > 148 ? 52 : 0;
+        return mouseX < this.leftPos + xOffset
+                || mouseY < this.topPos
+                || mouseX >= this.leftPos + this.imageWidth - xOffset
+                || mouseY >= this.topPos + this.imageHeight;
     }
 
     @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        if (!(slot instanceof PictureSlot pictureSlot)) {
-            super.extractSlot(graphics, slot, mouseX, mouseY);
-            return;
-        }
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        // The default slot rendering draws the picture item itself; we draw the
+        // actual remote picture (or the empty-slot background) on top of it.
+        super.extractSlots(graphics);
 
-        if (pictureSlot.hasItem()) {
-            PictureItem.PictureData pictureData = PictureItem.getPictureData(slot.getItem());
-            if (pictureData != null) {
-                RemotePicture picture = ClientPictureStore.getInstance().ensureRemotePicture(pictureData.id());
-                PictureDrawingUtil.drawPicture(graphics, font, picture,
-                        slot.x, slot.y, pictureSlot.getWidth(), pictureSlot.getHeight());
+        for (Slot slot : this.menu.slots) {
+            if (slot instanceof PictureSlot pictureSlot && pictureSlot.isActive()) {
+                if (pictureSlot.hasItem()) {
+                    PictureItem.PictureData pictureData = PictureItem.getPictureData(slot.getItem());
+                    if (pictureData != null) {
+                        RemotePicture picture = ClientPictureStore.getInstance().ensureRemotePicture(pictureData.id());
+                        PictureDrawingUtil.drawPicture(graphics, font, picture,
+                                slot.x + this.leftPos, slot.y + this.topPos, pictureSlot.getWidth(), pictureSlot.getHeight());
+                    }
+                } else {
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, slot.x + this.leftPos - 1, slot.y + this.topPos - 1, 280, 0, pictureSlot.getWidth() + 2, pictureSlot.getHeight() + 2, 512, 512);
+                }
             }
-        } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, slot.x - 1, slot.y - 1, 280, 0, pictureSlot.getWidth() + 2, pictureSlot.getHeight() + 2, 512, 512);
         }
     }
 }

@@ -3,6 +3,7 @@ package me.chrr.camerapture.fabric;
 import me.chrr.camerapture.Camerapture;
 import me.chrr.camerapture.CameraptureClient;
 import me.chrr.camerapture.config.SyncedConfig;
+import me.chrr.camerapture.entity.PictureFrameEntity;
 import me.chrr.camerapture.gui.*;
 import me.chrr.camerapture.item.CameraItem;
 import me.chrr.camerapture.picture.ClientPictureStore;
@@ -16,10 +17,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 
@@ -36,16 +40,41 @@ public class CameraptureClientFabric implements ClientModInitializer {
 
     public void registerClientContent() {
         // Picture
-        ConditionalItemModelProperties.ID_MAPPER.put(Camerapture.id("should_render_picture"), ShouldRenderPicture.MAP_CODEC);
-        SpecialModelRenderers.ID_MAPPER.put(Camerapture.id("picture"), PictureItemRenderer.Unbaked.MAP_CODEC);
+        Registry.register(
+                BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+                Camerapture.id("should_render_picture"),
+                ShouldRenderPicture.MAP_CODEC
+        );
+
+        Registry.register(
+                BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
+                Camerapture.id("picture"),
+                PictureItemRenderer.Unbaked.MAP_CODEC
+        );
 
         // Picture Frame
-        EntityRenderers.register(Camerapture.PICTURE_FRAME, PictureFrameEntityRenderer::new);
-        MenuScreens.register(Camerapture.PICTURE_FRAME_SCREEN_HANDLER, PictureFrameScreen::new);
+        EntityRenderers.register(
+                BuiltInClientRegistries.ENTITY_RENDERER,
+                Camerapture.PICTURE_FRAME,
+                PictureFrameEntityRenderer::new
+        );
+        MenuScreens.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                Camerapture.PICTURE_FRAME_SCREEN_HANDLER,
+                PictureFrameScreen::new
+        );
 
         // Album
-        MenuScreens.register(Camerapture.ALBUM_SCREEN_HANDLER, AlbumScreen::new);
-        MenuScreens.register(Camerapture.ALBUM_LECTERN_SCREEN_HANDLER, AlbumLecternScreen::new);
+        MenuScreens.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                Camerapture.ALBUM_SCREEN_HANDLER,
+                AlbumScreen::new
+        );
+        MenuScreens.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN
+                ,Camerapture.ALBUM_LECTERN_SCREEN_HANDLER,
+                AlbumLecternScreen::new
+        );
     }
 
     public void registerClientEvents() {

@@ -3,7 +3,7 @@ package me.chrr.camerapture.gui;
 import me.chrr.camerapture.Camerapture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -118,13 +118,13 @@ public class PictureFrameScreen extends AbstractContainerScreen<PictureFrameMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.centeredText(font, Component.translatable("text.camerapture.edit_picture_frame.size", frameWidth, frameHeight), imageWidth / 2, 7, CommonColors.WHITE);
         graphics.centeredText(font, Component.translatable("text.camerapture.edit_picture_frame.shrink_hint"), imageWidth / 2, 7 + font.lineHeight + 2, CommonColors.GRAY);
     }
@@ -210,16 +210,16 @@ public class PictureFrameScreen extends AbstractContainerScreen<PictureFrameMenu
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
 
             int textX = getX() + (leftText ? -4 - font.width(getMessage()) : 11 + 4);
             graphics.text(font, getMessage(), textX, getY() + 2, 0xffe0e0e0);
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), this.isHoveredOrFocused() ? 11 : 0, 52, 11, 11, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), this.isHighlighted() ? 11 : 0, 52, 11, 11, 256, 256);
 
             if (checked) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), 22, 52, 11, 11, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), 22, 52, 11, 11, 256, 256);
             }
         }
     }

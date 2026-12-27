@@ -1,3 +1,4 @@
+
 package me.chrr.camerapture.neoforge;
 
 import me.chrr.camerapture.Camerapture;
@@ -12,10 +13,19 @@ import me.chrr.camerapture.render.PictureFrameEntityRenderer;
 import me.chrr.camerapture.render.PictureItemRenderer;
 import me.chrr.camerapture.render.ShouldRenderPicture;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
@@ -31,10 +41,11 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -57,30 +68,34 @@ public class CameraptureClientNeoForge {
     }
 
     @SubscribeEvent
-    public void registerHandledScreens(RegisterMenuScreensEvent event) {
-        event.register(Camerapture.PICTURE_FRAME_SCREEN_HANDLER, PictureFrameScreen::new);
-        event.register(Camerapture.ALBUM_SCREEN_HANDLER, AlbumScreen::new);
-        event.register(Camerapture.ALBUM_LECTERN_SCREEN_HANDLER, AlbumLecternScreen::new);
-    }
-
-    @SubscribeEvent
     public void registerPackets(RegisterPayloadHandlersEvent event) {
         CameraptureClient.registerPacketHandlers();
     }
 
     @SubscribeEvent
-    public void registerItemModelConditions(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(Camerapture.id("should_render_picture"), ShouldRenderPicture.MAP_CODEC);
+    public void registerClientObjects(RegisterEvent event) {
+        registerScreen(event, Camerapture.PICTURE_FRAME_SCREEN_HANDLER, PictureFrameScreen::new);
+        registerScreen(event, Camerapture.ALBUM_SCREEN_HANDLER, AlbumScreen::new);
+        registerScreen(event, Camerapture.ALBUM_LECTERN_SCREEN_HANDLER, AlbumLecternScreen::new);
+
+        registerEntityRenderer(event, Camerapture.PICTURE_FRAME, PictureFrameEntityRenderer::new);
+
+        event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+                Camerapture.id("should_render_picture"), () -> ShouldRenderPicture.MAP_CODEC);
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
+                Camerapture.id("picture"), () -> PictureItemRenderer.Unbaked.MAP_CODEC);
     }
 
-    @SubscribeEvent
-    public void registerItemRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(Camerapture.id("picture"), PictureItemRenderer.Unbaked.MAP_CODEC);
+    private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerScreen(
+            RegisterEvent event, MenuType<M> type, MenuScreens.ScreenConstructor<M, S> constructor) {
+        event.register(ClientRegistries.MENU_SCREEN,
+                BuiltInRegistries.MENU.getKey(type), () -> constructor);
     }
 
-    @SubscribeEvent
-    public void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(Camerapture.PICTURE_FRAME, PictureFrameEntityRenderer::new);
+    private static <E extends Entity> void registerEntityRenderer(
+            RegisterEvent event, EntityType<E> type, EntityRendererProvider<E> provider) {
+        event.register(ClientRegistries.ENTITY_RENDERER,
+                BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
     }
 
     @SubscribeEvent
@@ -123,14 +138,16 @@ public class CameraptureClientNeoForge {
 
         /// Right-clicking on certain items should open client-side GUI's.
         @SubscribeEvent
-        public InteractionResult onUseItem(PlayerInteractEvent.RightClickItem event) {
+        public void onUseItem(PlayerInteractEvent.RightClickItem event) {
             if (event.getSide() != LogicalSide.CLIENT) {
-                return InteractionResult.PASS;
+                return;
             }
 
-            ItemStack stack = event.getItemStack();
-            Player player = event.getEntity();
-            return CameraptureClient.onUseItem(player, stack);
+            InteractionResult result = CameraptureClient.onUseItem(event.getEntity(), event.getItemStack());
+            if (result != InteractionResult.PASS) {
+                event.setCancellationResult(result);
+                event.setCanceled(true);
+            }
         }
 
         /// We need to notify the picture taker when the render tick ends.
@@ -158,7 +175,7 @@ public class CameraptureClientNeoForge {
         /// Hide the GUI and draw the camera overlay and viewfinder
         /// when the player is holding an active camera.
         @SubscribeEvent
-        public void onRenderGui(RenderGuiLayerEvent.Pre event) {
+        public void onRenderGui(RenderHudLayerEvent.Pre event) {
             CameraItem.HeldCamera camera = CameraItem.find(Minecraft.getInstance().player, true);
             if (camera != null) {
                 event.setCanceled(true);
@@ -167,7 +184,7 @@ public class CameraptureClientNeoForge {
                 return;
             }
 
-            if (event.getName() == VanillaGuiLayers.CROSSHAIR && !Minecraft.getInstance().gui.hud.isHidden()) {
+            if (event.getName().equals(VanillaHudLayers.CROSSHAIR) && !Minecraft.getInstance().gui.hud.isHidden()) {
                 CameraViewFinder.drawCameraViewFinder(event.getGuiGraphics(), Minecraft.getInstance().font);
             }
         }

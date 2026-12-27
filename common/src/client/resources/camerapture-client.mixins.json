@@ -5,8 +5,8 @@
     "compatibilityLevel": "JAVA_17",
     "client": [
         "GameRendererMixin",
-        "AbstractContainerScreenMixin",
-        "MouseHandlerMixin"
+        "MouseHandlerMixin",
+        "SlotWidgetMixin"
     ],
     "injectors": {
         "defaultRequire": 1
