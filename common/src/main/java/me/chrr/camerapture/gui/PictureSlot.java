@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 public class PictureSlot extends SizedSlot {
     private boolean enabled = false;
 
-    public PictureSlot(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y, 48, 27);
+    public PictureSlot(Container inventory, int index, int x, int y, Section section) {
+        super(inventory, index, x, y, 48, 27, section);
     }
 
     @Override

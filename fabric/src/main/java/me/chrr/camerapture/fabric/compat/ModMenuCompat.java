@@ -5,6 +5,7 @@ import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.chrr.camerapture.compat.ClothConfigScreenFactory;
 import me.chrr.tapestry.gradle.annotation.FabricEntrypoint;
 import net.fabricmc.loader.api.FabricLoader;
+import org.jspecify.annotations.NonNull;
 
 @FabricEntrypoint("modmenu")
 public class ModMenuCompat implements ModMenuApi {

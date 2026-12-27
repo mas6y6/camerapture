@@ -1,7 +1,9 @@
 package me.chrr.camerapture.picture;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import me.chrr.camerapture.Camerapture;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -15,6 +17,10 @@ public class RemotePicture {
 
     private int width = 0;
     private int height = 0;
+
+    /// The native image backing this picture's texture, kept around because
+    /// textures no longer expose their pixels since the 26.4 texture rewrite.
+    private @Nullable NativeImage nativeImage;
 
     public RemotePicture(UUID id) {
         this.textureIdentifier = Camerapture.id("pictures/" + id.toString());
@@ -43,6 +49,14 @@ public class RemotePicture {
     void setSize(int width, int height) {
         this.width = width;
         this.height = height;
+    }
+
+    public @Nullable NativeImage getNativeImage() {
+        return nativeImage;
+    }
+
+    void setNativeImage(@Nullable NativeImage nativeImage) {
+        this.nativeImage = nativeImage;
     }
 
     public enum Status {

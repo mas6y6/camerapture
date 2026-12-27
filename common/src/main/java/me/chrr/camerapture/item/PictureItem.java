@@ -139,6 +139,6 @@ public class PictureItem extends Item {
                 Codec.LONG.fieldOf("timestamp").forGetter(component -> component.timestamp)
         ).apply(instance, PictureData::new));
 
-        public static StreamCodec<ByteBuf, PictureData> PACKET_CODEC = ByteBufCodecs.fromCodec(CODEC);
+        public static StreamCodec<ByteBuf, PictureData> PACKET_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
     }
 }

@@ -10,9 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
@@ -68,8 +66,8 @@ public class PictureScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         // Drawing the item name and page number
         if (!isSinglePicture()) {
@@ -106,12 +104,7 @@ public class PictureScreen extends Screen {
             return null;
         }
 
-        AbstractTexture texture = minecraft.getTextureManager().getTexture(this.picture.getTextureIdentifier());
-        if (!(texture instanceof DynamicTexture backedTexture)) {
-            return null;
-        }
-
-        return backedTexture.getPixels();
+        return this.picture.getNativeImage();
     }
 
     @Override

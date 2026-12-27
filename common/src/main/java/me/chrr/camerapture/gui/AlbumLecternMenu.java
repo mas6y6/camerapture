@@ -22,7 +22,7 @@ public class AlbumLecternMenu extends AbstractContainerMenu {
         checkContainerSize(inventory, 1);
         this.inventory = inventory;
 
-        this.addSlot(new Slot(inventory, 0, 0, 0) {
+        this.addSlot(new Slot(inventory, 0, 0, 0, Slot.Section.CONTAINER) {
             @Override
             public void setChanged() {
                 super.setChanged();

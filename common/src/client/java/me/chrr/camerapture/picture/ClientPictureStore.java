@@ -6,7 +6,8 @@ import me.chrr.camerapture.net.serverbound.RequestDownloadPacket;
 import me.chrr.camerapture.util.ImageUtil;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.image.BufferedImage;
@@ -98,10 +99,11 @@ public class ClientPictureStore {
         @SuppressWarnings("resource") NativeImage nativeImage = ImageUtil.toNativeImage(image);
 
         Minecraft.getInstance().executeIfPossible(() -> {
-            DynamicTexture texture = new DynamicTexture(() -> "camerapture/" + id, nativeImage);
+            TextureResources texture = TextureResources.from2dImage(() -> "camerapture/" + id, nativeImage);
             Minecraft.getInstance()
                     .getTextureManager()
-                    .register(picture.getTextureIdentifier(), texture);
+                    .registerProvider(picture.getTextureIdentifier(), new ExternalTextureProvider(texture));
+            picture.setNativeImage(nativeImage);
             picture.setStatus(RemotePicture.Status.SUCCESS);
         });
     }

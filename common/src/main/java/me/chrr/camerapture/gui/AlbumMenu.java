@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 public class AlbumMenu extends AbstractContainerMenu {
     private final Container inventory;
@@ -33,7 +34,7 @@ public class AlbumMenu extends AbstractContainerMenu {
                         int dx = side * 131 + 22 + x * 56;
                         int dy = 27 + y * 32;
 
-                        this.addSlot(new PictureSlot(inventory, i, dx, dy));
+                        this.addSlot(new PictureSlot(inventory, i, dx, dy, Slot.Section.CONTAINER));
                     }
                 }
             }
@@ -42,23 +43,23 @@ public class AlbumMenu extends AbstractContainerMenu {
         // Player inventory
         for (int x = 0; x < 9; x++) {
             for (int y = 0; y < 3; y++) {
-                this.addSlot(new Slot(playerInventory, 9 + y * 9 + x, 60 + x * 18, 155 + y * 18));
+                this.addSlot(new Slot(playerInventory, 9 + y * 9 + x, 60 + x * 18, 155 + y * 18, Slot.Section.CONTAINER));
             }
         }
 
         // Player hotbar
         for (int x = 0; x < 9; x++) {
-            this.addSlot(new Slot(playerInventory, x, 60 + x * 18, 213));
+            this.addSlot(new Slot(playerInventory, x, 60 + x * 18, 213, Slot.Section.CONTAINER));
         }
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return this.inventory.stillValid(player);
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int slotId) {
+    public @NonNull ItemStack quickMoveStack(@NonNull Player player, int slotId) {
         ItemStack itemStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(slotId);
 
@@ -112,7 +113,7 @@ public class AlbumMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         this.inventory.stopOpen(player);
     }

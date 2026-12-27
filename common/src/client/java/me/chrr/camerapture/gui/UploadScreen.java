@@ -4,7 +4,7 @@ import me.chrr.camerapture.Camerapture;
 import me.chrr.camerapture.item.CameraItem;
 import me.chrr.camerapture.picture.PictureTaker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.PlainTextButton;
@@ -47,16 +47,16 @@ public class UploadScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         Component description = Component.translatable("text.camerapture.upload_picture.description");
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, width / 2 - backgroundWidth / 2, height / 2 - backgroundHeight / 2, 0f, 0f, backgroundWidth, backgroundHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, width / 2 - backgroundWidth / 2, height / 2 - backgroundHeight / 2, 0f, 0f, backgroundWidth, backgroundHeight, 256, 256);
         graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - font.lineHeight - 16, CommonColors.WHITE);
 
         boolean canTakePicture = this.minecraft.player != null && CameraItem.canTakePicture(this.minecraft.player);
-        browseButton.visible = canTakePicture;
+        browseButton.setVisible(canTakePicture);
 
         if (!canTakePicture) {
             if (System.currentTimeMillis() % 1000 < 500) {

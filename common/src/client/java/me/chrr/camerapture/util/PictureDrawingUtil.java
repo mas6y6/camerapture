@@ -2,7 +2,7 @@ package me.chrr.camerapture.util;
 
 import me.chrr.camerapture.picture.RemotePicture;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.network.chat.Component;
@@ -34,7 +34,7 @@ public enum PictureDrawingUtil {
                 int dx = x + width / 2 - newWidth / 2;
                 int dy = y + height / 2 - newHeight / 2;
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, picture.getTextureIdentifier(),
+                graphics.blit(GuiPipeline.TEXTURED, picture.getTextureIdentifier(),
                         dx, dy, 0f, 0f, newWidth, newHeight, newWidth, newHeight);
             }
         }
